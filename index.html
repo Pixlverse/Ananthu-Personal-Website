@@ -365,8 +365,11 @@
       if(!name||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)||!msg){err.textContent='Add your name, a valid email and your question, and it\'s ready.';err.hidden=false;return;}
       err.hidden=true;
       if(FORM_ENDPOINT){
-        try{const r=await fetch(FORM_ENDPOINT,{method:'POST',headers:{'Accept':'application/json'},body:(()=>{const d=new FormData(f);d.append('topic',topic);return d})()});if(!r.ok)throw 0;dt.textContent='Thanks, '+name+'. I read every message and reply within two working days.';}
+        const btn=f.querySelector('button[type="submit"]');btn.disabled=true;
+        try{const r=await fetch(FORM_ENDPOINT,{method:'POST',headers:{'Accept':'application/json'},body:(()=>{const d=new FormData(f);d.append('topic',topic);return d})()});if(!r.ok)throw 0;dt.textContent='Thanks, '+name+'. I read every message and reply within two working days.';
+          f.reset();topic=T[0][0];chips.querySelectorAll('button').forEach((x,i)=>x.setAttribute('aria-pressed',String(i===0)));}
         catch(x){err.textContent='That didn\'t go through. Please email ananthu@live.in instead.';err.hidden=false;return;}
+        finally{btn.disabled=false;}
       }else{
         const body=encodeURIComponent(msg+'\n\n'+name+' ('+email+')');
         dt.textContent='Your email app should open with this ready to send. If it doesn\'t, write to ananthu@live.in.';
